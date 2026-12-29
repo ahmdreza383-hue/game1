@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Laskar Kata: Game edukasi interaktif mata pelajaran Bahasa Indonesia Kelas 5 MI (Madrasah Ibtidaiyah) berbasis Kurikulum Merdeka." />
+  <title>Laskar Kata — Game Bahasa Indonesia Kelas 5 MI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%230d9488'/%3E%3Cpath d='M16 18h14c3 0 6 2 6 5v25c-2-2-5-3-8-3H16V18zm32 0H34c-3 0-6 2-6 5v25c2-2 5-3 8-3h12V18z' fill='%23fef3c7'/%3E%3Ccircle cx='49' cy='15' r='7' fill='%23fbbf24'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <!-- Latar dekoratif lembut -->
+  <div class="bg-decor" aria-hidden="true">
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="cloud cloud-3"></div>
+    <div class="bg-pattern"></div>
+  </div>
+
+  <!-- Canvas konfeti perayaan -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Header / Top Bar -->
+  <header class="topbar" role="banner">
+    <button class="brand" id="btn-home" type="button" title="Kembali ke Beranda">
+      <span class="brand-badge" aria-hidden="true">
+        <svg viewBox="0 0 40 40" width="28" height="28">
+          <path d="M8 10h9c2 0 3 1.2 3 3v18c-1.3-1.2-3-2-5-2H8V10zm24 0h-9c-2 0-3 1.2-3 3v18c1.3-1.2 3-2 5-2h7V10z" fill="#fef3c7" stroke="#0f766e" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M30 6l1.3 3.2L34.5 10l-3.2 1.2L30 14.5l-1.2-3.3-3.3-1.2 3.3-.8z" fill="#fbbf24"/>
+        </svg>
+      </span>
+      <span class="brand-text">
+        <strong>Laskar Kata</strong>
+        <small>Bahasa Indonesia • Kelas 5 MI</small>
+      </span>
+    </button>
+
+    <div class="topbar-stats">
+      <div class="stat-pill stat-xp" title="Total XP & Level">
+        <span class="stat-icon" aria-hidden="true">⭐</span>
+        <span id="hud-xp">0 XP</span>
+      </div>
+      <div class="stat-pill stat-stars" title="Total Bintang">
+        <span class="stat-icon" aria-hidden="true">🏆</span>
+        <span id="hud-stars">0/15</span>
+      </div>
+      <button class="icon-btn" id="btn-guide" type="button" title="Panduan & Materi" aria-label="Panduan dan Daftar Materi">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"></circle>
+          <path d="M9.5 9.5a2.5 2.5 0 0 1 4.9.8c0 1.7-2.4 2.2-2.4 3.7"></path>
+          <circle cx="12" cy="17.2" r="0.6" fill="currentColor"></circle>
+        </svg>
+      </button>
+      <button class="icon-btn" id="btn-sound" type="button" title="Suara Efek: Nyala" aria-label="Atur efek suara" aria-pressed="true">
+        <svg id="icon-sound-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 5L6 9H3v6h3l5 4V5z"></path>
+          <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+          <path d="M18.8 5.2a9 9 0 0 1 0 13.6"></path>
+        </svg>
+        <svg id="icon-sound-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" hidden>
+          <path d="M11 5L6 9H3v6h3l5 4V5z"></path>
+          <path d="M22 9l-6 6"></path>
+          <path d="M16 9l6 6"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="container" id="app">
+
+    <!-- ==================== VIEW: BERANDA ==================== -->
+    <section class="view view-home active" id="view-home" aria-label="Beranda Game">
+      <div class="hero-card">
+        <div class="hero-content">
+          <span class="greeting-badge">Assalamu'alaikum, Sahabat Literasi!</span>
+          <h1 class="hero-title">Jelajahi Dunia <span class="highlight">Kata &amp; Cerita</span></h1>
+          <p class="hero-subtitle">
+            Asah kemampuan Bahasa Indonesia Kelas 5 MI lewat petualangan seru: kata sifat, imbuhan, majas, ide pokok, pantun, hingga EYD V!
+          </p>
+
+          <!-- Profil & Avatar Pemain -->
+          <div class="player-setup">
+            <div class="avatar-picker" role="radiogroup" aria-label="Pilih karakter pemain">
+              <button type="button" class="avatar-option selected" data-avatar="zaki" aria-checked="true" role="radio">
+                <span class="avatar-svg" id="avatar-preview-zaki"></span>
+                <span class="avatar-name">Zaki</span>
+              </button>
+              <button type="button" class="avatar-option" data-avatar="zahra" aria-checked="false" role="radio">
+                <span class="avatar-svg" id="avatar-preview-zahra"></span>
+                <span class="avatar-name">Zahra</span>
+              </button>
+            </div>
+            <div class="name-input-wrap">
+              <label for="player-name" class="input-label">Nama Pemain</label>
+              <input id="player-name" type="text" maxlength="20" placeholder="Tulis namamu di sini..." autocomplete="off" />
+              <div class="rank-line">
+                <span id="player-rank" class="rank-badge">Santri Kata • Lv. 1</span>
+                <span class="xp-bar-wrap" aria-hidden="true">
+                  <span class="xp-bar-fill" id="home-xp-bar" style="width:0%"></span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-illustration" aria-hidden="true">
+          <div class="hero-mascot-ring">
+            <div id="hero-active-avatar"></div>
+            <div class="float-chip chip-1">📖 Cerita</div>
+            <div class="float-chip chip-2">✨ Majas</div>
+            <div class="float-chip chip-3">🎯 EYD V</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pilihan Mode Permainan -->
+      <div class="section-heading">
+        <h2>Pilih Mode Bermain</h2>
+        <p>Semua mode otomatis menyimpan bintang &amp; skor tertinggimu.</p>
+      </div>
+
+      <div class="mode-grid">
+        <button type="button" class="mode-card mode-adventure" data-open="view-map">
+          <span class="mode-badge">5 Pos</span>
+          <span class="mode-icon" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="44" height="44">
+              <circle cx="32" cy="32" r="28" fill="#ccfbf1"/>
+              <path d="M16 44l10-20 8 10 6-14 10 24H16z" fill="#0d9488"/>
+              <path d="M40 20v-8l8 3.5-8 3.5" fill="#f59e0b" stroke="#d97706" stroke-width="1.5" stroke-linejoin="round"/>
+              <circle cx="22" cy="18" r="4" fill="#fbbf24"/>
+            </svg>
+          </span>
+          <h3>Peta Petualangan</h3>
+          <p>Taklukkan 5 pos materi Kelas 5 MI dari Taman Kata sampai Panggung Pantun.</p>
+          <span class="mode-meta" id="meta-adventure">Progres: 0/15 bintang</span>
+        </button>
+
+        <button type="button" class="mode-card mode-scramble" data-start="scramble">
+          <span class="mode-badge badge-warm">Susun</span>
+          <span class="mode-icon" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="44" height="44">
+              <circle cx="32" cy="32" r="28" fill="#fef3c7"/>
+              <rect x="12" y="18" width="18" height="14" rx="4" fill="#f59e0b"/>
+              <rect x="34" y="18" width="18" height="14" rx="4" fill="#fbbf24"/>
+              <rect x="20" y="36" width="24" height="12" rx="4" fill="#0d9488"/>
+              <text x="21" y="29" font-size="9" font-weight="800" fill="#fff" text-anchor="middle" font-family="Nunito,sans-serif">A</text>
+              <text x="43" y="29" font-size="9" font-weight="800" fill="#78350f" text-anchor="middle" font-family="Nunito,sans-serif">B</text>
+            </svg>
+          </span>
+          <h3>Susun Kalimat &amp; Pantun</h3>
+          <p>Ketuk kepingan kata acak agar menjadi kalimat efektif, majemuk, dan pantun utuh.</p>
+          <span class="mode-meta" id="meta-scramble">Skor terbaik: 0</span>
+        </button>
+
+        <button type="button" class="mode-card mode-arcade" data-start="arcade">
+          <span class="mode-badge badge-coral">60 Detik</span>
+          <span class="mode-icon" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="44" height="44">
+              <circle cx="32" cy="32" r="28" fill="#ffe4e6"/>
+              <circle cx="32" cy="34" r="16" fill="#fb7185"/>
+              <circle cx="32" cy="34" r="12" fill="#fff1f2"/>
+              <path d="M32 26v9l6 4" fill="none" stroke="#e11d48" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="27" y="12" width="10" height="4" rx="2" fill="#e11d48"/>
+            </svg>
+          </span>
+          <h3>Kilat Sinonim &amp; Antonim</h3>
+          <p>Uji kecepatanmu menangkap persamaan dan lawan kata sebelum waktu habis!</p>
+          <span class="mode-meta" id="meta-arcade">Skor terbaik: 0</span>
+        </button>
+
+        <button type="button" class="mode-card mode-detective" data-start="detective">
+          <span class="mode-badge badge-sky">Bacaan</span>
+          <span class="mode-icon" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="44" height="44">
+              <circle cx="32" cy="32" r="28" fill="#e0f2fe"/>
+              <circle cx="29" cy="29" r="11" fill="#fff" stroke="#0284c7" stroke-width="4"/>
+              <path d="M37 37l11 11" stroke="#0369a1" stroke-width="5" stroke-linecap="round"/>
+              <path d="M25 27h8M25 32h5" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <h3>Detektif Majas &amp; EYD</h3>
+          <p>Selidiki bacaan mini MI: tentukan ide pokok, fakta/opini, majas, dan kata baku.</p>
+          <span class="mode-meta" id="meta-detective">Skor terbaik: 0</span>
+        </button>
+      </div>
+
+      <!-- Panel Tantangan Ujian Mini + Lencana -->
+      <div class="bottom-grid">
+        <div class="exam-banner">
+          <div>
+            <span class="exam-tag">Mode Kelas / Ulangan Mini</span>
+            <h3>Tantangan 10 Soal Campuran</h3>
+            <p>Dapatkan nilai 0–100, pembahasan lengkap, papan skor lokal, dan sertifikat hasil belajar yang bisa dicetak!</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-lg" data-start="exam">
+            Mulai Tantangan
+          </button>
+        </div>
+
+        <div class="badges-card">
+          <div class="badges-head">
+            <h3>Lencana Prestasi</h3>
+            <span id="badges-count">0/6</span>
+          </div>
+          <div class="badges-list" id="home-badges"></div>
+        </div>
+      </div>
+
+      <!-- Papan Skor Lokal -->
+      <div class="leaderboard-card" id="home-leaderboard-card">
+        <div class="leaderboard-head">
+          <h3>Papan Skor Terbaik (Tantangan 10 Soal)</h3>
+          <button type="button" class="btn-link" id="btn-reset-progress">Atur ulang progres</button>
+        </div>
+        <div id="home-leaderboard" class="leaderboard-body"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: PETA PETUALANGAN ==================== -->
+    <section class="view view-map" id="view-map" aria-label="Peta Petualangan 5 Pos">
+      <div class="view-header">
+        <button type="button" class="btn btn-ghost" data-open="view-home">← Beranda</button>
+        <div>
+          <h2>Peta Petualangan Bahasa</h2>
+          <p>Pilih pos untuk mulai belajar. Raih 3 bintang di setiap pos!</p>
+        </div>
+      </div>
+
+      <div class="stage-grid" id="stage-grid"></div>
+    </section>
+
+    <!-- ==================== VIEW: KUIS / PETUALANGAN / DETEKTIF / UJIAN ==================== -->
+    <section class="view view-quiz" id="view-quiz" aria-label="Arena Soal">
+      <div class="game-hud">
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-quiz-exit">← Keluar</button>
+        <div class="hud-center">
+          <div class="hud-mode-label" id="quiz-mode-label">Pos 1: Taman Kata Sifat</div>
+          <div class="progress-track" aria-label="Progres soal">
+            <div class="progress-fill" id="quiz-progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="hud-right">
+          <span class="pill-counter" id="quiz-counter">1 / 6</span>
+          <span class="pill-score" id="quiz-score">0 Poin</span>
+          <span class="pill-timer" id="quiz-timer" hidden>02:00</span>
+        </div>
+      </div>
+
+      <div class="question-card" id="quiz-card">
+        <div class="q-meta">
+          <span class="q-topic-tag" id="q-topic">Kata Sifat</span>
+          <span class="q-streak-tag" id="q-streak" hidden>🔥 Beruntun x2</span>
+        </div>
+
+        <div class="q-passage" id="q-passage" hidden></div>
+
+        <h3 class="q-prompt" id="q-prompt">Pertanyaan akan muncul di sini...</h3>
+
+        <div class="options-grid" id="q-options"></div>
+
+        <div class="feedback-box" id="q-feedback" hidden role="status" aria-live="polite">
+          <div class="feedback-head">
+            <span class="feedback-icon" id="fb-icon">✨</span>
+            <strong id="fb-title">Alhamdulillah, Benar!</strong>
+          </div>
+          <p id="fb-text"></p>
+          <button type="button" class="btn btn-primary" id="btn-quiz-next">Soal Berikutnya →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: SUSUN KALIMAT & PANTUN ==================== -->
+    <section class="view view-scramble" id="view-scramble" aria-label="Permainan Susun Kalimat dan Pantun">
+      <div class="game-hud">
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-scramble-exit">← Keluar</button>
+        <div class="hud-center">
+          <div class="hud-mode-label">Susun Kalimat &amp; Pantun</div>
+          <div class="progress-track">
+            <div class="progress-fill" id="scramble-progress-fill" style="width:0%"></div>
+          </div>
+        </div>
+        <div class="hud-right">
+          <span class="pill-counter" id="scramble-counter">1 / 6</span>
+          <span class="pill-score" id="scramble-score">0 Poin</span>
+        </div>
+      </div>
+
+      <div class="question-card">
+        <div class="q-meta">
+          <span class="q-topic-tag" id="scramble-topic">Kalimat Majemuk</span>
+          <button type="button" class="btn-hint" id="btn-scramble-hint">💡 Petunjuk</button>
+        </div>
+        <h3 class="q-prompt" id="scramble-prompt">Susunlah kepingan kata berikut menjadi kalimat yang benar!</h3>
+        <p class="scramble-hint-text" id="scramble-hint" hidden></p>
+
+        <div class="answer-tray" id="scramble-tray" aria-label="Area susunan jawaban">
+          <span class="tray-placeholder">Ketuk kepingan kata di bawah untuk menyusun di sini...</span>
+        </div>
+
+        <div class="word-bank" id="scramble-bank" aria-label="Pilihan kepingan kata"></div>
+
+        <div class="scramble-actions">
+          <button type="button" class="btn btn-ghost" id="btn-scramble-clear">Bersihkan</button>
+          <button type="button" class="btn btn-primary" id="btn-scramble-check" disabled>Periksa Jawaban</button>
+        </div>
+
+        <div class="feedback-box" id="scramble-feedback" hidden role="status" aria-live="polite">
+          <div class="feedback-head">
+            <span class="feedback-icon" id="sfb-icon">✨</span>
+            <strong id="sfb-title">Hebat!</strong>
+          </div>
+          <p id="sfb-text"></p>
+          <button type="button" class="btn btn-primary" id="btn-scramble-next">Lanjut →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: KILAT SINONIM & ANTONIM ==================== -->
+    <section class="view view-arcade" id="view-arcade" aria-label="Kilat Sinonim dan Antonim">
+      <div class="game-hud">
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-arcade-exit">← Keluar</button>
+        <div class="hud-center">
+          <div class="hud-mode-label">Kilat Sinonim &amp; Antonim</div>
+          <div class="progress-track">
+            <div class="progress-fill progress-timer" id="arcade-time-fill" style="width:100%"></div>
+          </div>
+        </div>
+        <div class="hud-right">
+          <span class="pill-timer" id="arcade-timer">60s</span>
+          <span class="pill-score" id="arcade-score">0 Poin</span>
+        </div>
+      </div>
+
+      <div class="arcade-arena">
+        <div class="arcade-status-row">
+          <span class="arcade-lives" id="arcade-lives" aria-label="Nyawa">❤️❤️❤️</span>
+          <span class="q-streak-tag" id="arcade-streak" hidden>🔥 Kombo x2</span>
+          <span class="arcade-round" id="arcade-correct-count">Benar: 0</span>
+        </div>
+
+        <div class="arcade-target-card" id="arcade-target-card">
+          <span class="arcade-type-pill" id="arcade-type">SINONIM</span>
+          <p class="arcade-instruction" id="arcade-instruction">Pilih persamaan kata dari:</p>
+          <div class="arcade-word" id="arcade-word">RAMAH</div>
+        </div>
+
+        <div class="arcade-flash" id="arcade-flash" hidden></div>
+
+        <div class="arcade-grid" id="arcade-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: HASIL / SERTIFIKAT ==================== -->
+    <section class="view view-result" id="view-result" aria-label="Hasil Permainan">
+      <div class="result-card printable-area">
+        <div class="result-ribbon" id="result-ribbon">Alhamdulillah, Selesai!</div>
+        <div class="result-stars" id="result-stars" aria-label="Perolehan bintang"></div>
+        <h2 class="result-title" id="result-title">MasyaAllah, Hebat Sekali!</h2>
+        <p class="result-subtitle" id="result-subtitle">Kamu telah menyelesaikan Pos 1: Taman Kata Sifat.</p>
+
+        <div class="certificate-box" id="certificate-box" hidden>
+          <div class="cert-border">
+            <span class="cert-label">Sertifikat Apresiasi Literasi</span>
+            <p class="cert-given">Diberikan kepada:</p>
+            <h3 class="cert-name" id="cert-name">Sahabat Literasi</h3>
+            <p class="cert-desc">
+              Telah menyelesaikan <strong>Tantangan Bahasa Indonesia Kelas 5 MI</strong> dengan perolehan nilai:
+            </p>
+            <div class="cert-score-row">
+              <span class="cert-grade" id="cert-grade">A</span>
+              <span class="cert-num" id="cert-score-num">90 / 100</span>
+            </div>
+            <p class="cert-date" id="cert-date"></p>
+          </div>
+        </div>
+
+        <div class="result-metrics">
+          <div class="metric-box">
+            <span class="metric-label">Skor</span>
+            <strong id="res-score">0</strong>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Benar</span>
+            <strong id="res-correct">0/0</strong>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">XP Diperoleh</span>
+            <strong id="res-xp">+0 XP</strong>
+          </div>
+        </div>
+
+        <div class="result-actions no-print">
+          <button type="button" class="btn btn-primary" id="btn-result-replay">Main Lagi</button>
+          <button type="button" class="btn btn-secondary" id="btn-result-next-stage" hidden>Pos Berikutnya →</button>
+          <button type="button" class="btn btn-secondary" id="btn-result-print" hidden>Cetak Sertifikat</button>
+          <button type="button" class="btn btn-ghost" id="btn-result-home">Kembali ke Beranda</button>
+        </div>
+
+        <div class="review-section no-print" id="result-review-wrap" hidden>
+          <h3>Pembahasan Jawaban</h3>
+          <div class="review-list" id="result-review-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Panduan & Daftar Materi -->
+  <div class="modal-overlay" id="guide-modal" hidden role="dialog" aria-modal="true" aria-labelledby="guide-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="guide-title">Panduan &amp; Materi Kelas 5 MI</h2>
+        <button type="button" class="icon-btn" id="btn-close-guide" aria-label="Tutup panduan">✕</button>
+      </div>
+      <div class="modal-body">
+        <p><strong>Laskar Kata</strong> dirancang sesuai capaian belajar <strong>Bahasa Indonesia Kelas 5 MI (Kurikulum Merdeka)</strong> dengan bacaan bernuansa madrasah dan kehidupan sehari-hari.</p>
+        <h4>Materi yang Dicakup</h4>
+        <ul class="topic-list">
+          <li><strong>Pos 1 — Taman Kata Sifat:</strong> Kata sifat, sinonim, antonim, imbuhan <em>me-</em> &amp; peluluhan K-T-S-P, kalimat majemuk setara.</li>
+          <li><strong>Pos 2 — Perpustakaan Cerita:</strong> Unsur intrinsik cerita (tokoh, latar, amanat), majas (personifikasi, metafora, hiperbola), kalimat langsung &amp; tidak langsung.</li>
+          <li><strong>Pos 3 — Bengkel Teks &amp; Imbuhan:</strong> Teks prosedur, imbuhan <em>pe-</em>, akhiran <em>-kan/-lah</em>, awalan <em>ber-/ter-</em>, serta penulisan <em>di-</em> vs <em>di</em>.</li>
+          <li><strong>Pos 4 — Pasar Wirausaha:</strong> Ide pokok paragraf, kata tanya ADiKSiMBa, ungkapan/idiom, kalimat fakta vs opini.</li>
+          <li><strong>Pos 5 — Panggung Pantun &amp; EYD:</strong> Pantun nasihat (sajak a-b-a-b), huruf kapital, tanda baca EYD V, kalimat sebab-akibat, serta kata baku &amp; tidak baku.</li>
+        </ul>
+        <h4>Tips untuk Guru MI</h4>
+        <p>Gunakan mode <strong>Tantangan 10 Soal Campuran</strong> di layar proyektor untuk sesi kuis bersama, atau biarkan siswa bermain mandiri lalu mencetak <strong>Sertifikat Apresiasi Literasi</strong> sebagai bentuk motivasi belajar.</p>
+        <p class="small-note">Seluruh progres disimpan di perangkat ini (tanpa akun dan tanpa mengirim data keluar).</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="site-footer no-print">
+    <p>Laskar Kata • Media Belajar Bahasa Indonesia Kelas 5 MI</p>
+  </footer>
+
+  <script src="questions.js"></script>
+  <script src="audio.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
